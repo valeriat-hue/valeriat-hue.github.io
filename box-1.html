@@ -301,6 +301,70 @@
         }
 
         /* ==================================
+           HOTSPOT IMAGE POPUP (INLINE, NOT FULL SCREEN)
+           ================================== */
+
+        .hotspot-image-popup {
+            position: absolute;
+            z-index: 20;
+            width: max-content;
+            max-width: min(360px, calc(100% - 24px));
+            padding: 10px;
+            border: 1px solid rgba(201,164,59,0.9);
+            border-radius: 3px;
+            background: rgba(25,25,25,0.96);
+            box-shadow: 0 6px 24px rgba(0,0,0,0.35);
+            opacity: 0;
+            transform: translate(-50%, 6px);
+            transition: opacity 0.18s ease, transform 0.18s ease;
+        }
+
+        .hotspot-image-popup.open {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .hotspot-image-popup img {
+            display: block;
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: min(52vh, 500px);
+            max-height: min(52svh, 500px);
+            object-fit: contain;
+            margin: 0 auto;
+        }
+
+        .hotspot-image-popup-close {
+            position: absolute;
+            top: 3px;
+            right: 5px;
+            z-index: 1;
+            width: 32px;
+            height: 32px;
+            border: 1px solid rgba(201,164,59,0.7);
+            border-radius: 50%;
+            background: rgba(25,25,25,0.92);
+            color: #fff;
+            font-family: 'Kanit', sans-serif;
+            font-size: 24px;
+            font-weight: 300;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .hotspot-image-popup-close:hover,
+        .hotspot-image-popup-close:focus-visible {
+            background: #c9a43b;
+            color: #222;
+        }
+
+        .hotspot-image-popup-close:focus-visible {
+            outline: 3px solid #2878c8;
+            outline-offset: 3px;
+        }
+
+        /* ==================================
            NAVIGATION BUTTONS
            ================================== */
 
@@ -395,6 +459,16 @@
                 font-size: 12px;
                 text-align: center;
                 white-space: normal;
+            }
+
+            .hotspot-image-popup {
+                max-width: calc(100% - 16px);
+                padding: 8px;
+            }
+
+            .hotspot-image-popup img {
+                max-height: min(45vh, 360px);
+                max-height: min(45svh, 360px);
             }
 
             .lightbox {
@@ -635,20 +709,144 @@
             openLightbox(galleryPhoto.src, galleryPhoto.alt, photoTrigger);
         });
 
-        /* Each zoom hotspot opens its own separate image in the same lightbox. */
+        /* Image hotspots open a compact popup over the background image.
+           The gallery photograph continues to use the full-screen lightbox. */
+        let activeHotspotPopup = null;
+        let activeHotspotTrigger = null;
+
+        function closeHotspotImagePopup(returnFocus = true) {
+            if (!activeHotspotPopup) return;
+
+            activeHotspotPopup.remove();
+            activeHotspotPopup = null;
+
+            const previousTrigger = activeHotspotTrigger;
+            activeHotspotTrigger = null;
+
+            if (previousTrigger) {
+                previousTrigger.setAttribute("aria-expanded", "false");
+                if (returnFocus) previousTrigger.focus();
+            }
+        }
+
+        function openHotspotImagePopup(hotspot) {
+            const imageSrc = hotspot.dataset.image;
+            const imageAlt = hotspot.dataset.alt || "Enlarged detail photograph";
+
+            if (!imageSrc) {
+                console.warn("This image hotspot has no data-image value.");
+                return;
+            }
+
+            if (activeHotspotTrigger === hotspot) {
+                closeHotspotImagePopup();
+                return;
+            }
+
+            closeHotspotImagePopup(false);
+
+            const popup = document.createElement("div");
+            popup.className = "hotspot-image-popup";
+            popup.setAttribute("role", "group");
+            popup.setAttribute("aria-label", imageAlt);
+
+            const closeButton = document.createElement("button");
+            closeButton.className = "hotspot-image-popup-close";
+            closeButton.type = "button";
+            closeButton.setAttribute("aria-label", "Close enlarged detail image");
+            closeButton.textContent = "×";
+
+            const popupImage = document.createElement("img");
+            popupImage.src = imageSrc;
+            popupImage.alt = imageAlt;
+
+            popup.append(closeButton, popupImage);
+            imageStage.appendChild(popup);
+
+            activeHotspotPopup = popup;
+            activeHotspotTrigger = hotspot;
+            hotspot.setAttribute("aria-expanded", "true");
+
+            /* Position the popup near its hotspot while keeping it inside the image. */
+            const margin = 12;
+            const hotspotCenterX = hotspot.offsetLeft + hotspot.offsetWidth / 2;
+            const hotspotCenterY = hotspot.offsetTop + hotspot.offsetHeight / 2;
+            const popupWidth = popup.offsetWidth;
+            const popupHeight = popup.offsetHeight;
+
+            const minCenterX = margin + popupWidth / 2;
+            const maxCenterX = imageStage.clientWidth - margin - popupWidth / 2;
+            const safeCenterX = Math.max(
+                minCenterX,
+                Math.min(hotspotCenterX, Math.max(minCenterX, maxCenterX))
+            );
+
+            let popupTop = hotspotCenterY + hotspot.offsetHeight / 2 + 12;
+            if (popupTop + popupHeight > imageStage.clientHeight - margin) {
+                popupTop = hotspotCenterY - hotspot.offsetHeight / 2 - popupHeight - 12;
+            }
+            popupTop = Math.max(
+                margin,
+                Math.min(popupTop, imageStage.clientHeight - popupHeight - margin)
+            );
+
+            popup.style.left = `${safeCenterX}px`;
+            popup.style.top = `${popupTop}px`;
+
+            requestAnimationFrame(() => popup.classList.add("open"));
+            closeButton.focus();
+
+            closeButton.addEventListener("click", () => {
+                closeHotspotImagePopup();
+            });
+
+            popupImage.addEventListener("load", repositionHotspotPopup);
+            popupImage.addEventListener("error", () => {
+                popupImage.alt = `${imageAlt} (image could not be loaded)`;
+            });
+        }
+
         document.querySelectorAll(".zoom-hotspot").forEach((hotspot) => {
+            hotspot.setAttribute("aria-expanded", "false");
             hotspot.addEventListener("click", () => {
-                const imageSrc = hotspot.dataset.image;
-                const imageAlt = hotspot.dataset.alt || "Enlarged detail photograph";
-
-                if (!imageSrc) {
-                    console.warn("This image hotspot has no data-image value.");
-                    return;
-                }
-
-                openLightbox(imageSrc, imageAlt, hotspot);
+                openHotspotImagePopup(hotspot);
             });
         });
+
+        /* Close the image popup when the visitor clicks/taps outside it. */
+        document.addEventListener("click", (event) => {
+            if (
+                activeHotspotPopup &&
+                !event.target.closest(".hotspot-image-popup") &&
+                !event.target.closest(".zoom-hotspot")
+            ) {
+                closeHotspotImagePopup(false);
+            }
+        });
+
+        /* Reposition an open popup if the image stage changes size. */
+        function repositionHotspotPopup() {
+            if (!activeHotspotTrigger || !activeHotspotPopup) return;
+            const trigger = activeHotspotTrigger;
+            const popup = activeHotspotPopup;
+            const margin = 12;
+            const centerX = trigger.offsetLeft + trigger.offsetWidth / 2;
+            const centerY = trigger.offsetTop + trigger.offsetHeight / 2;
+            const popupWidth = popup.offsetWidth;
+            const popupHeight = popup.offsetHeight;
+            const minX = margin + popupWidth / 2;
+            const maxX = imageStage.clientWidth - margin - popupWidth / 2;
+            const safeX = Math.max(minX, Math.min(centerX, Math.max(minX, maxX)));
+            let top = centerY + trigger.offsetHeight / 2 + 12;
+            if (top + popupHeight > imageStage.clientHeight - margin) {
+                top = centerY - trigger.offsetHeight / 2 - popupHeight - 12;
+            }
+            top = Math.max(margin, Math.min(top, imageStage.clientHeight - popupHeight - margin));
+            popup.style.left = `${safeX}px`;
+            popup.style.top = `${top}px`;
+        }
+
+        window.addEventListener("resize", repositionHotspotPopup);
 
         lightboxClose.addEventListener("click", closeLightbox);
 
@@ -690,13 +888,18 @@
         });
 
         document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && activeHotspotPopup) {
+                closeHotspotImagePopup();
+                return;
+            }
+
             if (!lightbox.classList.contains("open")) return;
 
             if (event.key === "Escape") {
                 closeLightbox();
             }
 
-            /* Keep keyboard focus inside the modal while it is open. */
+            /* Keep keyboard focus inside the full-screen gallery lightbox. */
             if (event.key === "Tab") {
                 event.preventDefault();
                 lightboxClose.focus();
