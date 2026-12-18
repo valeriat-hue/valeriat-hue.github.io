@@ -7,14 +7,16 @@
     <title>Project background</title>
 
     <!-- PROJECT 5050 FONT -->
-    <link href="https://fonts.googleapis.com/css?family=Kanit:100,200,300,400,500,600,700,800,900"
-          rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Kanit:100,200,300,400,500,600,700,800,900" rel="stylesheet">
 
     <style>
-
         /* ==================================
            GENERAL STYLE
            ================================== */
+
+        * {
+            box-sizing: border-box;
+        }
 
         html, body {
             width: 100%;
@@ -31,28 +33,131 @@
             font-weight: 300;
         }
 
-
         /* ==================================
-           OPENING FULL-WIDTH IMAGE
+           OPENING FULL-WIDTH IMAGE + HOTSPOTS
            ================================== */
 
-      .image-container {
-    width: 100%;
-    height: 100vh;
-    height: 100svh;
-    margin: 0;
-    overflow: hidden;
-}
+        .image-container {
+            width: 100%;
+            height: 100vh;
+            height: 100svh;
+            margin: 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: #fff;
+        }
 
-.image-container img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    background: #fff;
-    object-position: center center;
-}
+        /* The stage is sized to the actual displayed image dimensions.
+           This keeps hotspot positions accurate even when the image is
+           letterboxed or the browser window changes size. */
+        .image-stage {
+            position: relative;
+            display: block;
+            width: 100%;
+            height: 100%;
+            flex: 0 0 auto;
+        }
 
+        .image-stage > img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center center;
+            background: #fff;
+        }
+
+        .hotspot-button {
+            position: absolute;
+            left: var(--x);
+            top: var(--y);
+            transform: translate(-50%, -50%);
+            z-index: 5;
+
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            border: 1px solid rgba(201,164,59,0.95);
+            border-radius: 50%;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: rgba(25,25,25,0.92);
+            color: #c9a43b;
+            font-family: 'Kanit', sans-serif;
+            font-size: 21px;
+            font-weight: 400;
+            line-height: 1;
+            text-decoration: none;
+            cursor: pointer;
+
+            box-shadow: 0 2px 9px rgba(0,0,0,0.25);
+            transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+
+        .hotspot-button:hover,
+        .hotspot-button:focus-visible {
+            background: #c9a43b;
+            color: #222;
+            transform: translate(-50%, -50%) scale(1.12);
+        }
+
+        .hotspot-button:focus-visible,
+        .back-button:focus-visible,
+        .photo-trigger:focus-visible,
+        .lightbox-close:focus-visible {
+            outline: 3px solid #2878c8;
+            outline-offset: 4px;
+        }
+
+        .hotspot-tooltip {
+            position: absolute;
+            left: 50%;
+            bottom: calc(100% + 12px);
+            transform: translateX(-50%);
+            z-index: 10;
+
+            width: max-content;
+            max-width: min(240px, 75vw);
+            padding: 10px 13px;
+            border-radius: 3px;
+
+            background: rgba(25,25,25,0.96);
+            color: #fff;
+            font-family: 'Kanit', sans-serif;
+            font-size: 13px;
+            font-weight: 300;
+            line-height: 1.5;
+            text-align: center;
+            white-space: normal;
+
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.18s ease, visibility 0.18s ease;
+        }
+
+        .hotspot-tooltip::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: rgba(25,25,25,0.96);
+        }
+
+        .hotspot-button:hover .hotspot-tooltip,
+        .hotspot-button:focus-visible .hotspot-tooltip,
+        .hotspot-button[aria-expanded="true"] .hotspot-tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
 
         /* ==================================
            TEXT SECTION
@@ -62,7 +167,6 @@
             max-width: 1000px;
             margin: 0 auto;
             padding: 75px 30px;
-            box-sizing: border-box;
         }
 
         .text-section h2 {
@@ -89,7 +193,6 @@
             text-align: justify;
         }
 
-
         /* ==================================
            SMALL PHOTOGRAPH / GALLERY
            ================================== */
@@ -98,7 +201,6 @@
             max-width: 1000px;
             margin: 0 auto;
             padding: 20px 30px 100px;
-            box-sizing: border-box;
             text-align: center;
         }
 
@@ -149,7 +251,6 @@
             letter-spacing: 0.3px;
         }
 
-
         /* ==================================
            ENLARGED PHOTO / LIGHTBOX
            ================================== */
@@ -159,14 +260,10 @@
             position: fixed;
             inset: 0;
             z-index: 1000;
-
             background: rgba(15,15,15,0.96);
-
             align-items: center;
             justify-content: center;
-
             padding: 55px 20px;
-            box-sizing: border-box;
         }
 
         .lightbox.open {
@@ -174,8 +271,10 @@
         }
 
         .lightbox img {
+            display: block;
             max-width: 95%;
             max-height: 90vh;
+            max-height: 90svh;
             width: auto;
             height: auto;
             object-fit: contain;
@@ -185,11 +284,11 @@
             position: absolute;
             top: 15px;
             right: 25px;
-
+            width: 48px;
+            height: 48px;
             color: #fff;
             background: transparent;
             border: none;
-
             font-family: 'Kanit', sans-serif;
             font-size: 42px;
             font-weight: 200;
@@ -201,74 +300,63 @@
             color: #c9a43b;
         }
 
+        /* ==================================
+           NAVIGATION BUTTONS
+           ================================== */
 
-      /* ==================================
-   NAVIGATION BUTTONS
-   ================================== */
+        .back-buttons {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
 
-.back-buttons {
-    position: fixed;
-    bottom: 25px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 20;
+        .back-button {
+            display: inline-block;
+            padding: 13px 28px;
+            border-radius: 2px;
+            background: rgba(25,25,25,0.9);
+            color: white;
+            text-decoration: none;
+            font-family: 'Kanit', sans-serif;
+            font-size: 15px;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(201,164,59,0.7);
+            box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+            transition: background 0.3s, color 0.3s;
+        }
 
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-}
+        .back-button:hover {
+            background: #c9a43b;
+            color: #222;
+        }
 
-.back-button {
-    display: inline-block;
-    padding: 13px 28px;
-    border-radius: 2px;
+        /* ==================================
+           PHOTO CREDITS FOOTER
+           ================================== */
 
-    background: rgba(25,25,25,0.9);
-    color: white;
-    text-decoration: none;
-
-    font-family: 'Kanit', sans-serif;
-    font-size: 15px;
-    font-weight: 400;
-    letter-spacing: 0.5px;
-
-    border: 1px solid rgba(201,164,59,0.7);
-
-    box-shadow: 0 3px 12px rgba(0,0,0,0.2);
-
-    transition: background 0.3s, color 0.3s;
-}
-
-.back-button:hover {
-    background: #c9a43b;
-    color: #222;
-}
-/* ==================================
-   PHOTO CREDITS FOOTER
-   ================================== */
-
-.photo-credits {
-    width: 100%;
-    padding: 20px 20px 25px;
-    box-sizing: border-box;
-
-    text-align: center;
-
-    font-family: 'Kanit', sans-serif;
-    font-size: 12px;
-    font-weight: 300;
-    letter-spacing: 0.4px;
-
-    color: #999;
-    background: #fff;
-}
+        .photo-credits {
+            width: 100%;
+            padding: 20px 20px 25px;
+            text-align: center;
+            font-family: 'Kanit', sans-serif;
+            font-size: 12px;
+            font-weight: 300;
+            letter-spacing: 0.4px;
+            color: #999;
+            background: #fff;
+        }
 
         /* ==================================
            MOBILE ADJUSTMENTS
            ================================== */
 
         @media (max-width: 600px) {
-
             .text-section {
                 padding: 45px 22px;
             }
@@ -279,114 +367,161 @@
             }
 
             .gallery-section {
-                padding: 15px 22px 85px;
+                padding: 15px 22px 110px;
             }
 
-         .back-buttons {
-    bottom: 18px;
-    gap: 8px;
-    width: 100%;
-    padding: 0 10px;
-    box-sizing: border-box;
-}
+            .hotspot-button {
+                width: 46px;
+                height: 46px;
+                font-size: 21px;
+            }
 
-.back-button {
-    padding: 11px 14px;
-    font-size: 13px;
-    white-space: nowrap;
-}
+            .hotspot-tooltip {
+                max-width: min(210px, 68vw);
+                font-size: 12px;
+                padding: 9px 11px;
+            }
+
+            .back-buttons {
+                bottom: 12px;
+                gap: 7px;
+                width: 100%;
+                padding: 0 10px;
+            }
+
+            .back-button {
+                flex: 1 1 0;
+                padding: 11px 8px;
+                font-size: 12px;
+                text-align: center;
+                white-space: normal;
+            }
 
             .lightbox {
-                padding: 45px 10px;
+                padding: 55px 10px 20px;
+            }
+
+            .lightbox img {
+                max-width: 100%;
+                max-height: 85svh;
             }
 
             .lightbox-close {
-                top: 12px;
-                right: 15px;
+                top: 8px;
+                right: 10px;
             }
         }
 
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
     </style>
 </head>
 
-
 <body>
 
-
     <!-- ==================================
-         1. FULL-WIDTH OPENING IMAGE
+         1. FULL-WIDTH OPENING IMAGE + HOTSPOTS
          ================================== -->
 
-    <div class="image-container">
+    <div class="image-container" id="imageContainer">
+        <div class="image-stage" id="imageStage">
+            <img id="openingImage" src="img/box1.jpg" alt="Project background">
 
-        <img
-            src="img/box1.jpg"
-            alt="Project background"
-        >
+            <!-- HOTSPOT 1: INFORMATION
+                 Change --x and --y to move it over the image. -->
+            <button
+                class="hotspot-button info-hotspot"
+                style="--x: 30%; --y: 40%;"
+                type="button"
+                aria-label="Show information about Joseph Tanatar"
+                aria-expanded="false"
+                aria-controls="josephTooltip">
+                ?
+                <span class="hotspot-tooltip" id="josephTooltip" role="tooltip">
+                    Joseph Tanatar was an important scientist.
+                </span>
+            </button>
 
+            <!-- HOTSPOT 2: EXTERNAL LINK -->
+            <a
+                class="hotspot-button link-hotspot"
+                style="--x: 70%; --y: 60%;"
+                href="https://tu-freiberg.de/tubafdigital/projekte-und-aktivitaeten/project-5050"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open more information about Project 5050 in a new tab">
+                &#8599;
+                <span class="hotspot-tooltip" role="tooltip">
+                    Open more information about Project 5050.
+                </span>
+            </a>
+
+            <!-- HOTSPOT 3: OPEN A SEPARATE, ENLARGED IMAGE
+                 Replace img/detail.jpg with the path to your own image. -->
+            <button
+                class="hotspot-button zoom-hotspot"
+                style="--x: 50%; --y: 75%;"
+                type="button"
+                data-image="img/detail.jpg"
+                data-alt="Enlarged detail photograph"
+                aria-label="Open an enlarged detail photograph">
+                +
+                <span class="hotspot-tooltip" role="tooltip">
+                    Click to view a separate, enlarged photograph.
+                </span>
+            </button>
+
+            <!-- ADD MORE HOTSPOTS HERE. Copy one of the examples above. -->
+        </div>
     </div>
-
 
     <!-- ==================================
          2. TEXT SECTION
          ================================== -->
 
     <section class="text-section">
-
         <h2>STAGE 1. OVER 100 YEARS OF COOPERATION <em>From Historical Connections to Academic Partnership</em></h2>
 
         <p>
             Let us begin with the history of cooperation between two universities: Dnipro University of Technology in Ukraine and TU Bergakademie Freiberg in Germany.
-Although the official institutional partnership developed over time, its roots go back to the second half of the nineteenth century.
-One of the key figures in this story was Oleksandr Pol, a prominent entrepreneur and public figure who discovered significant iron ore deposits near Kryvyi Rih in 1866. Recognising the importance of these discoveries, he turned to specialists at the Freiberg Mining Academy for scientific assistance.
-Professor Carl Bernhard von Cotta conducted chemical and mineralogical analyses of the ore samples. Following these investigations, the German engineer Leo Strippelmann was invited to explore the deposits in the Kryvyi Rih region between 1872 and 1874. His research confirmed the richness of these iron ore resources.
-These discoveries became an important foundation for the industrial development of the region. The railway connection established in 1884 between the iron ore deposits of Kryvyi Rih and the coal resources of Donbas further contributed to the development of metallurgy.
-
+            Although the official institutional partnership developed over time, its roots go back to the second half of the nineteenth century.
+            One of the key figures in this story was Oleksandr Pol, a prominent entrepreneur and public figure who discovered significant iron ore deposits near Kryvyi Rih in 1866. Recognising the importance of these discoveries, he turned to specialists at the Freiberg Mining Academy for scientific assistance.
+            Professor Carl Bernhard von Cotta conducted chemical and mineralogical analyses of the ore samples. Following these investigations, the German engineer Leo Strippelmann was invited to explore the deposits in the Kryvyi Rih region between 1872 and 1874. His research confirmed the richness of these iron ore resources.
+            These discoveries became an important foundation for the industrial development of the region. The railway connection established in 1884 between the iron ore deposits of Kryvyi Rih and the coal resources of Donbas further contributed to the development of metallurgy.
         </p>
 
         <p>
             Another important milestone came in 1899, when the Katerynoslav Higher Mining School was established. It became the first higher education institution in the region and the direct predecessor of today's Dnipro University of Technology.
-The academic connection with Freiberg continued through the exchange of knowledge, professional training and scientific contacts. Many engineers and future university lecturers had undertaken internships or further studies abroad, including at Bergakademie Freiberg.
-
+            The academic connection with Freiberg continued through the exchange of knowledge, professional training and scientific contacts. Many engineers and future university lecturers had undertaken internships or further studies abroad, including at Bergakademie Freiberg.
         </p>
 
         <p>
             This historical background demonstrates that cooperation between our universities was not created by a formal agreement alone. It developed from shared scientific interests and a common understanding of the importance of mining education and technological progress.
         </p>
-
     </section>
-
 
     <!-- ==================================
          3. PHOTOGRAPH SECTION
          ================================== -->
 
     <section class="gallery-section">
-
         <h2>Clean poster image</h2>
 
-        <button
-            class="photo-trigger"
-            id="photoTrigger"
-            aria-label="Enlarge photograph"
-        >
-
-            <img
-                src="img/1_box.png"
-                alt="Historical photograph"
-            >
-
+        <button class="photo-trigger" id="photoTrigger" type="button" aria-label="Enlarge photograph">
+            <img src="img/1_box.png" alt="Historical photograph" id="galleryPhoto">
         </button>
 
-        <p class="photo-caption">
-            Click on the photograph to enlarge it.
-        </p>
-
+        <p class="photo-caption">Click on the photograph to enlarge it.</p>
     </section>
 
-
     <!-- ==================================
-         4. ENLARGED PHOTOGRAPH
+         4. REUSABLE ENLARGED IMAGE / LIGHTBOX
          ================================== -->
 
     <div
@@ -396,166 +531,179 @@ The academic connection with Freiberg continued through the exchange of knowledg
         aria-modal="true"
         aria-label="Enlarged photograph"
         aria-hidden="true"
-    >
+        tabindex="-1">
 
-        <button
-            class="lightbox-close"
-            id="lightboxClose"
-            aria-label="Close enlarged photograph"
-        >
+        <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close enlarged photograph">
             &times;
         </button>
 
-        <img
-            src="img/1_box.png"
-            alt="Enlarged historical photograph"
-        >
-
+        <img id="lightboxImage" src="img/1_box.png" alt="Enlarged historical photograph">
     </div>
 
-
-  <!-- ==================================
-     5. NAVIGATION BUTTONS
-     ================================== -->
-
-<div class="back-buttons">
-
-    <a href="index.html" class="back-button">
-        &#8592; Back to Main Page
-    </a>
-
-    <a href="expo.html" class="back-button">
-        &#8592; Back to Exhibition Overview
-    </a>
-
-</div>
-
-        <!-- ==================================
-             HOTSPOT 1: INFORMATION
-             ================================== -->
-
-        <button
-            class="hotspot-button info-hotspot"
-            style="--x: 30%; --y: 40%;"
-            type="button"
-            aria-label="Here is some info of the photo"
-            aria-expanded="false"
-        >
-            ?
-            <span class="hotspot-tooltip" role="tooltip">
-                Joseph Tanatar was an important scientist.
-            </span>
-        </button>
-
-        <!-- ==================================
-             HOTSPOT 2: LINK
-             ================================== -->
-
-        <a
-            class="hotspot-button link-hotspot"
-            style="--x: 70%; --y: 60%;"
-            href="https://tu-freiberg.de/tubafdigital/projekte-und-aktivitaeten/project-5050"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Open more information about Project 5050"
-        >
-            &#8599;
-            <span class="hotspot-tooltip" role="tooltip">
-                Open more information about Project 5050.
-            </span>
-        </a>
-
-        <!-- ADD MORE HOTSPOTS HERE -->
-
-    </div>
-
-
-<!-- ==================================
-     6. PHOTO CREDITS FOOTER
-     ================================== -->
-
-<footer class="photo-credits">
-    Photographs: © Куваєва Тетяна Володимирівна
-</footer>
     <!-- ==================================
-         6. PHOTO ENLARGEMENT INTERACTION
+         5. NAVIGATION BUTTONS
+         ================================== -->
+
+    <div class="back-buttons">
+        <a href="index.html" class="back-button">&#8592; Back to Main Page</a>
+        <a href="expo.html" class="back-button">&#8592; Back to Exhibition Overview</a>
+    </div>
+
+    <!-- ==================================
+         6. PHOTO CREDITS FOOTER
+         ================================== -->
+
+    <footer class="photo-credits">
+        Photographs: © Куваєва Тетяна Володимирівна
+    </footer>
+
+    <!-- ==================================
+         7. HOTSPOT + PHOTO ENLARGEMENT INTERACTIONS
          ================================== -->
 
     <script>
+        const imageContainer = document.getElementById("imageContainer");
+        const imageStage = document.getElementById("imageStage");
+        const openingImage = document.getElementById("openingImage");
 
-        const photoTrigger =
-            document.getElementById("photoTrigger");
+        const photoTrigger = document.getElementById("photoTrigger");
+        const galleryPhoto = document.getElementById("galleryPhoto");
+        const lightbox = document.getElementById("lightbox");
+        const lightboxImage = document.getElementById("lightboxImage");
+        const lightboxClose = document.getElementById("lightboxClose");
 
-        const lightbox =
-            document.getElementById("lightbox");
+        let lightboxReturnFocus = null;
+        let previousBodyOverflow = "";
 
-        const lightboxClose =
-            document.getElementById("lightboxClose");
+        /* Size the hotspot stage to the displayed image itself.
+           This keeps percentage-based hotspot positions accurate
+           when the image or browser window is resized. */
+        function sizeImageStage() {
+            if (!openingImage.naturalWidth || !openingImage.naturalHeight) return;
 
+            const containerWidth = imageContainer.clientWidth;
+            const containerHeight = imageContainer.clientHeight;
 
-        function openLightbox() {
-
-            lightbox.classList.add("open");
-
-            lightbox.setAttribute(
-                "aria-hidden",
-                "false"
+            const scale = Math.min(
+                containerWidth / openingImage.naturalWidth,
+                containerHeight / openingImage.naturalHeight
             );
 
-            document.body.style.overflow = "hidden";
+            imageStage.style.width = `${openingImage.naturalWidth * scale}px`;
+            imageStage.style.height = `${openingImage.naturalHeight * scale}px`;
+        }
 
+        if (openingImage.complete) {
+            sizeImageStage();
+        } else {
+            openingImage.addEventListener("load", sizeImageStage);
+        }
+
+        if ("ResizeObserver" in window) {
+            const imageResizeObserver = new ResizeObserver(sizeImageStage);
+            imageResizeObserver.observe(imageContainer);
+        } else {
+            window.addEventListener("resize", sizeImageStage);
+        }
+
+        /* Open the same lightbox for the gallery image and all image hotspots. */
+        function openLightbox(imageSrc, imageAlt, triggerElement) {
+            lightboxReturnFocus = triggerElement || document.activeElement;
+            lightboxImage.src = imageSrc;
+            lightboxImage.alt = imageAlt || "Enlarged photograph";
+
+            previousBodyOverflow = document.body.style.overflow;
+            lightbox.classList.add("open");
+            lightbox.setAttribute("aria-hidden", "false");
+            document.body.style.overflow = "hidden";
             lightboxClose.focus();
         }
 
-
         function closeLightbox() {
+            if (!lightbox.classList.contains("open")) return;
 
             lightbox.classList.remove("open");
+            lightbox.setAttribute("aria-hidden", "true");
+            document.body.style.overflow = previousBodyOverflow;
 
-            lightbox.setAttribute(
-                "aria-hidden",
-                "true"
-            );
-
-            document.body.style.overflow = "";
-
-            photoTrigger.focus();
+            if (lightboxReturnFocus && typeof lightboxReturnFocus.focus === "function") {
+                lightboxReturnFocus.focus();
+            }
         }
 
+        photoTrigger.addEventListener("click", () => {
+            openLightbox(galleryPhoto.src, galleryPhoto.alt, photoTrigger);
+        });
 
-        photoTrigger.addEventListener(
-            "click",
-            openLightbox
-        );
+        /* Each zoom hotspot opens its own separate image in the same lightbox. */
+        document.querySelectorAll(".zoom-hotspot").forEach((hotspot) => {
+            hotspot.addEventListener("click", () => {
+                const imageSrc = hotspot.dataset.image;
+                const imageAlt = hotspot.dataset.alt || "Enlarged detail photograph";
 
+                if (!imageSrc) {
+                    console.warn("This image hotspot has no data-image value.");
+                    return;
+                }
 
-        lightboxClose.addEventListener(
-            "click",
-            closeLightbox
-        );
+                openLightbox(imageSrc, imageAlt, hotspot);
+            });
+        });
 
+        lightboxClose.addEventListener("click", closeLightbox);
 
+        /* Clicking the dark backdrop closes the lightbox. Clicking the image does not. */
         lightbox.addEventListener("click", (event) => {
-
             if (event.target === lightbox) {
                 closeLightbox();
             }
-
         });
 
+        lightboxImage.addEventListener("click", (event) => {
+            event.stopPropagation();
+        });
+
+        /* Information hotspots open on tap/click as well as hover/focus. */
+        const infoHotspots = document.querySelectorAll(".info-hotspot");
+
+        infoHotspots.forEach((hotspot) => {
+            hotspot.addEventListener("click", (event) => {
+                event.stopPropagation();
+
+                const willOpen = hotspot.getAttribute("aria-expanded") !== "true";
+
+                infoHotspots.forEach((otherHotspot) => {
+                    otherHotspot.setAttribute("aria-expanded", "false");
+                });
+
+                hotspot.setAttribute("aria-expanded", String(willOpen));
+            });
+        });
+
+        /* Close an open information tooltip when the user taps elsewhere. */
+        document.addEventListener("click", (event) => {
+            if (!event.target.closest(".info-hotspot")) {
+                infoHotspots.forEach((hotspot) => {
+                    hotspot.setAttribute("aria-expanded", "false");
+                });
+            }
+        });
 
         document.addEventListener("keydown", (event) => {
+            if (!lightbox.classList.contains("open")) return;
 
-            if (
-                event.key === "Escape" &&
-                lightbox.classList.contains("open")
-            ) {
+            if (event.key === "Escape") {
                 closeLightbox();
             }
 
+            /* Keep keyboard focus inside the modal while it is open. */
+            if (event.key === "Tab") {
+                event.preventDefault();
+                lightboxClose.focus();
+            }
         });
-
     </script>
 
 </body>
 </html>
+
